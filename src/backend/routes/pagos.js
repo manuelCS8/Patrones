@@ -30,7 +30,8 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'El monto debe ser un número positivo' });
     }
 
-    const nuevoPago = await Pago.crear(usuario_id, concepto, parseFloat(monto));
+    const UserFactory = require('../models/UserFactory');
+    const nuevoPago = await UserFactory.create('pago', { usuario_id, concepto, monto: parseFloat(monto) });
     res.status(201).json({
       mensaje: 'Pago registrado exitosamente',
       pago: nuevoPago

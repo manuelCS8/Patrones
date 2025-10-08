@@ -26,7 +26,9 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'Todos los campos son obligatorios' });
     }
 
-    const nuevoUsuario = await Usuario.crear(nombre, email, matricula, carrera);
+    const UserFactory = require('../models/UserFactory');
+    const nuevoUsuario = await UserFactory.create('usuario', { nombre, email, matricula, carrera });
+
     res.status(201).json({
       mensaje: 'Usuario creado exitosamente',
       usuario: nuevoUsuario
