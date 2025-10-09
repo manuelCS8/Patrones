@@ -1,0 +1,53 @@
+name: ⚡ Pruebas Rápidas
+
+on:
+  push:
+    branches: [ develop, feature/* ]
+  pull_request:
+    branches: [ develop, main ]
+
+env:
+  NODE_VERSION: '18'
+
+jobs:
+  quick-validation:
+    name: ⚡ Validación Rápida
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    
+    steps:
+    - name: 📥 Checkout código
+      uses: actions/checkout@v4
+      
+    - name: 🔧 Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+        cache-dependency-path: |
+          src/backend/package-lock.json
+          src/frontend/package-lock.json
+    
+    - name: 📦 Instalar dependencias
+      run: |
+        cd src/backend && npm ci
+        cd ../frontend && npm ci
+    
+    - name: 🔍 Lint rápido
+      run: |
+        cd src/backend
+        npx eslint patterns/ --ext .js --max-warnings 0
+        cd ../frontend
+        npx eslint src/ --ext .js,.jsx --max-warnings 0
+    
+    - name: 🧪 Pruebas críticas
+      run: |
+        cd src/backend
+        npm test -- --testPathPatterns=patterns --passWithNoTests --verbose
+    
+    - name: ✅ Build básico
+      run: |
+        cd src/backend
+        node -c server-patterns.js
+        cd ../frontend
+        npm run build

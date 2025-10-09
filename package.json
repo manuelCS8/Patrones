@@ -1,0 +1,53 @@
+{
+  "name": "utt-patrones-diseno",
+  "version": "1.0.0",
+  "description": "Sistema de Inscripciones UTT con Patrones de Diseño GoF + CI/CD",
+  "main": "src/backend/server-patterns.js",
+  "scripts": {
+    "start": "cd src/backend && npm run start:patterns",
+    "dev": "cd src/backend && npm run dev:patterns",
+    "test": "cd src/backend && npm test",
+    "test:coverage": "cd src/backend && npm run test:coverage",
+    "lint": "cd src/backend && npm run lint && cd ../frontend && npm run lint",
+    "format": "cd src/backend && npm run format && cd ../frontend && npm run format",
+    "build": "cd src/frontend && npm run build",
+    "docs": "cd src/backend && npm run docs",
+    "install:all": "cd src/backend && npm install && cd ../frontend && npm install",
+    "clean": "rm -rf node_modules src/backend/node_modules src/frontend/node_modules",
+    "setup": "npm run install:all && npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/manuelCS8/Patrones.git"
+  },
+  "keywords": [
+    "design-patterns",
+    "gof-patterns",
+    "builder-pattern",
+    "adapter-pattern",
+    "strategy-pattern",
+    "dao-pattern",
+    "cicd",
+    "github-actions",
+    "unit-testing",
+    "express",
+    "react",
+    "nodejs",
+    "utt",
+    "universidad"
+  ],
+  "author": "Manuel CS <manuel@utt.edu.mx>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/manuelCS8/Patrones/issues"
+  },
+  "homepage": "https://github.com/manuelCS8/Patrones#readme",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3"
+  }
+}

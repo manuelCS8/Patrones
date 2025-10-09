@@ -1,0 +1,72 @@
+name: 🔒 Análisis de Seguridad
+
+on:
+  schedule:
+    - cron: '0 2 * * 1' # Cada lunes a las 2 AM
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  NODE_VERSION: '18'
+
+jobs:
+  security-scan:
+    name: 🔒 Escaneo de Seguridad
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 📥 Checkout código
+      uses: actions/checkout@v4
+      
+    - name: 🔧 Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+        cache-dependency-path: |
+          src/backend/package-lock.json
+          src/frontend/package-lock.json
+    
+    - name: 📦 Instalar dependencias
+      run: |
+        cd src/backend && npm ci
+        cd ../frontend && npm ci
+    
+    - name: 🔍 Auditoría de dependencias
+      run: |
+        cd src/backend
+        npm audit --audit-level=moderate
+        cd ../frontend
+        npm audit --audit-level=moderate
+    
+    - name: 🛡️ Análisis con Snyk
+      uses: snyk/actions/node@master
+      env:
+        SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      with:
+        args: --severity-threshold=high
+      continue-on-error: true
+    
+    - name: 🔒 Verificar secretos
+      uses: trufflesecurity/trufflehog@main
+      with:
+        path: ./
+        base: main
+        head: HEAD
+        extra_args: --debug --only-verified
+
+  dependency-review:
+    name: 📋 Revisión de Dependencias
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    
+    steps:
+    - name: 📥 Checkout código
+      uses: actions/checkout@v4
+    
+    - name: 📋 Revisión de dependencias
+      uses: actions/dependency-review-action@v4
+      with:
+        fail-on-severity: moderate
