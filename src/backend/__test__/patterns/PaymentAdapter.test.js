@@ -3,6 +3,12 @@
  * Cobertura completa del patrón Adapter
  */
 
+// Mock para evitar ejecución durante importación
+jest.mock('../../patterns/PaymentAdapter', () => {
+  const originalModule = jest.requireActual('../../patterns/PaymentAdapter');
+  return originalModule;
+});
+
 const {
   PaymentProcessor,
   PayPalPaymentSystem,

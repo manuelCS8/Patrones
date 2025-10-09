@@ -65,22 +65,22 @@ class PagoService {
       let pagoData;
       
       switch (tipo) {
-        case 'inscripcion':
-          pagoData = this.pagoBuilder
-            .crearPagoInscripcion(data.usuario_id, data.monto, data.semestre || '2024-1')
-            .build();
-          break;
+      case 'inscripcion':
+        pagoData = this.pagoBuilder
+          .crearPagoInscripcion(data.usuario_id, data.monto, data.semestre || '2024-1')
+          .build();
+        break;
           
-        case 'colegiatura':
-          pagoData = this.pagoBuilder
-            .crearPagoColegiatura(data.usuario_id, data.monto, data.mes || 'Enero')
-            .build();
-          break;
+      case 'colegiatura':
+        pagoData = this.pagoBuilder
+          .crearPagoColegiatura(data.usuario_id, data.monto, data.mes || 'Enero')
+          .build();
+        break;
           
-        default:
-          pagoData = this.pagoBuilder
-            .crearPagoPersonalizado(data.usuario_id, data.concepto, data.monto)
-            .build();
+      default:
+        pagoData = this.pagoBuilder
+          .crearPagoPersonalizado(data.usuario_id, data.concepto, data.monto)
+          .build();
       }
 
       // Guardar en base de datos usando DAO

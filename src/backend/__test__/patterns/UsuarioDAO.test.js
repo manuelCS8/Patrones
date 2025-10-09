@@ -3,22 +3,26 @@
  * Cobertura completa del patrón DAO
  */
 
+// Mock de ValidationService ANTES de importar
+jest.mock('../../patterns/ValidationStrategy', () => {
+  const mockValidationService = {
+    validateUsuario: jest.fn().mockReturnValue({ isValid: true, errors: [] }),
+    validatePago: jest.fn().mockReturnValue({ isValid: true, errors: [] })
+  };
+  
+  return {
+    ValidationService: {
+      getInstance: jest.fn(() => mockValidationService)
+    }
+  };
+});
+
 const { BaseDAO, UsuarioDAO, PagoDAO, DAOFactory } = require('../../patterns/UsuarioDAO');
 
 // Mock de la base de datos
 const mockDatabase = {
   query: jest.fn()
 };
-
-// Mock de ValidationService
-jest.mock('../../patterns/ValidationStrategy', () => ({
-  ValidationService: {
-    getInstance: jest.fn(() => ({
-      validateUsuario: jest.fn(),
-      validatePago: jest.fn()
-    }))
-  }
-}));
 
 describe('DAO Pattern', () => {
   

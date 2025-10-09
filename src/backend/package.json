@@ -32,6 +32,7 @@
     "sqlite3": "^5.1.7"
   },
   "devDependencies": {
+    "@eslint/js": "^9.37.0",
     "docdash": "^2.0.2",
     "eslint": "^9.37.0",
     "jest": "^30.2.0",

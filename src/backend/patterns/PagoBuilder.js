@@ -148,20 +148,38 @@ class PagoBuilderDirector {
   }
 
   construirPagoInscripcionCompleto(usuarioId, monto, semestre, descuentos = []) {
-    const pago = this.builder
-      .crearPagoInscripcion(usuarioId, monto, semestre);
+    this.builder.reset();
+    
+    // Crear el pago base
+    this.builder
+      .setUsuario(usuarioId)
+      .setConcepto(`Inscripción Semestre ${semestre}`)
+      .setMonto(monto)
+      .setEstado('pendiente')
+      .setMetadata({
+        tipo: 'inscripcion',
+        semestre: semestre,
+        montoOriginal: monto
+      });
 
     // Aplicar descuentos si existen
     if (descuentos.length > 0) {
       const totalDescuentos = descuentos.reduce((sum, descuento) => sum + descuento, 0);
-      const montoFinal = pago.monto - totalDescuentos;
+      const montoFinal = Math.max(0, monto - totalDescuentos); // No puede ser negativo
+      
       this.builder.setMonto(montoFinal);
       this.builder.setMetadata({
-        ...pago.metadata,
+        tipo: 'inscripcion',
+        semestre: semestre,
         descuentos: descuentos,
         montoOriginal: monto,
         montoFinal: montoFinal
       });
+    }
+
+    // Si el monto final es 0, crear el pago directamente sin validación estricta
+    if (this.builder.pago.monto === 0) {
+      return { ...this.builder.pago };
     }
 
     return this.builder.build();

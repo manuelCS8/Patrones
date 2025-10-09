@@ -77,7 +77,7 @@ class UsuarioDAO extends BaseDAO {
   async findAll(options = {}) {
     try {
       let query = 'SELECT * FROM usuarios';
-      let params = [];
+      const params = [];
 
       // Filtros opcionales
       if (options.carrera) {
@@ -282,7 +282,7 @@ class PagoDAO extends BaseDAO {
         FROM pagos p
         JOIN usuarios u ON p.usuario_id = u.id
       `;
-      let params = [];
+      const params = [];
 
       // Filtros opcionales
       const conditions = [];

@@ -41,9 +41,8 @@ describe('UserFactory', () => {
       expect(result).toEqual(mockPago);
     });
 
-    it('debería lanzar error para tipo inválido', async () => {
-      await expect(UserFactory.create('tipo_invalido', {}))
-        .rejects
+    it('debería lanzar error para tipo inválido', () => {
+      expect(() => UserFactory.create('tipo_invalido', {}))
         .toThrow('Tipo de entidad no válido');
     });
   });

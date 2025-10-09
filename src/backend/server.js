@@ -103,7 +103,7 @@ app.listen(PORT, async () => {
   await inicializarBaseDeDatos();
   
   console.log(`✅ Servidor ejecutándose en: http://localhost:${PORT}`);
-  console.log(`🗃️  Base de datos: PostgreSQL`);
+  console.log('🗃️  Base de datos: PostgreSQL');
   console.log(`📊 Health check: http://localhost:${PORT}/api/health`);
   console.log('='.repeat(60));
 });

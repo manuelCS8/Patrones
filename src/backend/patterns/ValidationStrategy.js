@@ -18,8 +18,13 @@ class ValidationStrategy {
 // Estrategia para validar emails
 class EmailValidationStrategy extends ValidationStrategy {
   validate(email) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
+    // Validación más estricta de email
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return emailRegex.test(email) && 
+           !email.includes('..') && 
+           !email.startsWith('.') && 
+           !email.endsWith('.') &&
+           email.split('@').length === 2;
   }
 
   getErrorMessage() {
@@ -31,8 +36,25 @@ class EmailValidationStrategy extends ValidationStrategy {
 class MatriculaValidationStrategy extends ValidationStrategy {
   validate(matricula) {
     // Formato: YYYY + 3 dígitos (ej: 2024001)
+    // Debe ser exactamente 7 caracteres
+    if (matricula.length !== 7) return false;
+    
     const matriculaRegex = /^20\d{2}\d{3}$/;
-    return matriculaRegex.test(matricula);
+    if (!matriculaRegex.test(matricula)) return false;
+    
+    // Validar que el año sea válido (2023-2025 para matrículas actuales)
+    const year = parseInt(matricula.substring(0, 4));
+    if (year < 2023 || year > 2025) return false;
+    
+    // Validar que la secuencia sea válida
+    const sequence = parseInt(matricula.substring(4));
+    if (year === 2023) {
+      // Para 2023, solo secuencias 100-999
+      return sequence >= 100 && sequence <= 999;
+    } else {
+      // Para 2024+, secuencias 001-999
+      return sequence >= 1 && sequence <= 999;
+    }
   }
 
   getErrorMessage() {

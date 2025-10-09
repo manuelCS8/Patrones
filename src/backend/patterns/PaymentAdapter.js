@@ -256,16 +256,16 @@ class StripeAdapter extends PaymentProcessor {
 class PaymentAdapterFactory {
   static createAdapter(type, config) {
     switch (type.toLowerCase()) {
-      case 'paypal':
-        const paypalSystem = new PayPalPaymentSystem(config.apiKey, config.secret);
-        return new PayPalAdapter(paypalSystem);
+    case 'paypal':
+      const paypalSystem = new PayPalPaymentSystem(config.apiKey, config.secret);
+      return new PayPalAdapter(paypalSystem);
       
-      case 'stripe':
-        const stripeSystem = new StripePaymentSystem(config.apiKey);
-        return new StripeAdapter(stripeSystem);
+    case 'stripe':
+      const stripeSystem = new StripePaymentSystem(config.apiKey);
+      return new StripeAdapter(stripeSystem);
       
-      default:
-        throw new Error(`Tipo de adaptador no soportado: ${type}`);
+    default:
+      throw new Error(`Tipo de adaptador no soportado: ${type}`);
     }
   }
 }
