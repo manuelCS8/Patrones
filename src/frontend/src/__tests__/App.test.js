@@ -2,8 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import App from '../App';  
 
-
-// Mock simple de axios
+// Mock más robusto de axios
 jest.mock('axios', () => ({
   get: jest.fn(() => Promise.resolve({ data: [] })),
   post: jest.fn(() => Promise.resolve({ data: {} })),
@@ -20,18 +19,37 @@ describe('App Component', () => {
     jest.clearAllMocks();
   });
 
-  test('renders without crashing', () => {
+  test('renders without crashing', async () => {
     render(<App />);
+    
+    // Esperar a que termine el loading inicial
+    await waitFor(() => {
+      expect(screen.queryByText('Cargando...')).not.toBeInTheDocument();
+    });
+    
     expect(screen.getByText('Sistema de Inscripciones y Pagos')).toBeInTheDocument();
   });
 
-  test('shows loading initially', () => {
+  test('shows loading initially', async () => {
     render(<App />);
+    
+    // Verificar que inicialmente muestra loading
     expect(screen.getByText('Cargando...')).toBeInTheDocument();
+    
+    // Esperar a que desaparezca el loading
+    await waitFor(() => {
+      expect(screen.queryByText('Cargando...')).not.toBeInTheDocument();
+    });
   });
 
-  test('has all navigation buttons', () => {
+  test('has all navigation buttons', async () => {
     render(<App />);
+    
+    // Esperar a que termine la carga inicial
+    await waitFor(() => {
+      expect(screen.queryByText('Cargando...')).not.toBeInTheDocument();
+    });
+    
     expect(screen.getByText('📊 Dashboard')).toBeInTheDocument();
     expect(screen.getByText('👥 Usuarios')).toBeInTheDocument();
     expect(screen.getByText('💰 Pagos')).toBeInTheDocument();
@@ -39,6 +57,11 @@ describe('App Component', () => {
 
   test('can switch to usuarios tab', async () => {
     render(<App />);
+    
+    // Esperar a que termine la carga inicial
+    await waitFor(() => {
+      expect(screen.queryByText('Cargando...')).not.toBeInTheDocument();
+    });
     
     fireEvent.click(screen.getByText('👥 Usuarios'));
     
@@ -49,6 +72,11 @@ describe('App Component', () => {
 
   test('can switch to pagos tab', async () => {
     render(<App />);
+    
+    // Esperar a que termine la carga inicial
+    await waitFor(() => {
+      expect(screen.queryByText('Cargando...')).not.toBeInTheDocument();
+    });
     
     fireEvent.click(screen.getByText('💰 Pagos'));
     
