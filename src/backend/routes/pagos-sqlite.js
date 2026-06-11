@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const Pago = require('../models/pagos-sqlite');
+const { sendError, sendSuccess } = require('../utils/responseHelpers');
+const { ESTADOS_VALIDOS } = require('../utils/constants');
 
 // GET /api/pagos - Obtener todos los pagos
 router.get('/', async (req, res) => {
@@ -9,10 +11,7 @@ router.get('/', async (req, res) => {
     res.json(pagos);
   } catch (error) {
     console.error('Error obteniendo pagos:', error);
-    res.status(500).json({ 
-      error: 'Error interno del servidor',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error interno del servidor', error.message);
   }
 });
 
@@ -21,27 +20,18 @@ router.post('/', async (req, res) => {
   try {
     const { usuario_id, concepto, monto } = req.body;
     
-    // Validaciones básicas
     if (!usuario_id || !concepto || !monto) {
-      return res.status(400).json({ error: 'Todos los campos son obligatorios' });
+      return sendError(res, 400, 'Todos los campos son obligatorios');
     }
 
     const nuevoPago = await Pago.crear(usuario_id, concepto, monto);
 
-    res.status(201).json({
-      mensaje: 'Pago creado exitosamente',
-      pago: nuevoPago
-    });
+    sendSuccess(res, { mensaje: 'Pago creado exitosamente', pago: nuevoPago }, 201);
   } catch (error) {
     if (error.message.includes('no existe')) {
-      return res.status(400).json({ 
-        error: 'El usuario especificado no existe' 
-      });
+      return sendError(res, 400, 'El usuario especificado no existe');
     }
-    res.status(500).json({ 
-      error: 'Error creando pago',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error creando pago', error.message);
   }
 });
 
@@ -50,14 +40,11 @@ router.get('/:id', async (req, res) => {
   try {
     const pago = await Pago.obtenerPorId(req.params.id);
     if (!pago) {
-      return res.status(404).json({ error: 'Pago no encontrado' });
+      return sendError(res, 404, 'Pago no encontrado');
     }
     res.json(pago);
   } catch (error) {
-    res.status(500).json({ 
-      error: 'Error obteniendo pago',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error obteniendo pago', error.message);
   }
 });
 
@@ -67,27 +54,19 @@ router.put('/:id/estado', async (req, res) => {
     const { estado } = req.body;
     const { id } = req.params;
     
-    if (!estado || !['pendiente', 'completado', 'cancelado'].includes(estado)) {
-      return res.status(400).json({ 
-        error: 'Estado debe ser: pendiente, completado o cancelado' 
-      });
+    if (!estado || !ESTADOS_VALIDOS.includes(estado)) {
+      return sendError(res, 400, `Estado debe ser: ${ESTADOS_VALIDOS.join(', ')}`);
     }
 
     const pagoActualizado = await Pago.actualizarEstado(id, estado);
     
     if (!pagoActualizado) {
-      return res.status(404).json({ error: 'Pago no encontrado' });
+      return sendError(res, 404, 'Pago no encontrado');
     }
 
-    res.json({
-      mensaje: 'Estado actualizado exitosamente',
-      pago: pagoActualizado
-    });
+    sendSuccess(res, { mensaje: 'Estado actualizado exitosamente', pago: pagoActualizado });
   } catch (error) {
-    res.status(500).json({ 
-      error: 'Error actualizando estado',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error actualizando estado', error.message);
   }
 });
 
@@ -97,10 +76,7 @@ router.get('/usuario/:usuarioId', async (req, res) => {
     const pagos = await Pago.obtenerPorUsuario(req.params.usuarioId);
     res.json(pagos);
   } catch (error) {
-    res.status(500).json({ 
-      error: 'Error obteniendo pagos del usuario',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error obteniendo pagos del usuario', error.message);
   }
 });
 

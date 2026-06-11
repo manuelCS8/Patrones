@@ -166,9 +166,8 @@ class ReferenciaValidationStrategy extends ValidationStrategy {
   }
 
   generateReferencia() {
-    const timestamp = Date.now();
-    const random = Math.random().toString(36).substr(2, 5).toUpperCase();
-    return `PAY-${timestamp}-${random}`;
+    const { generatePaymentReference } = require('../utils/referenceGenerator');
+    return generatePaymentReference();
   }
 }
 

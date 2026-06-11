@@ -1,4 +1,5 @@
 const pool = require('../config/database');
+const { generatePaymentReference } = require('../utils/referenceGenerator');
 
 class Pago {
   static async crearTabla() {
@@ -23,8 +24,7 @@ class Pago {
 
   static async crear(usuario_id, concepto, monto) {
     try {
-      // Generar referencia única
-      const referencia = `PAY-${Date.now()}-${Math.random().toString(36).substr(2, 5).toUpperCase()}`;
+      const referencia = generatePaymentReference();
       
       const result = await pool.query(
         'INSERT INTO pagos (usuario_id, concepto, monto, referencia) VALUES ($1, $2, $3, $4) RETURNING *',
