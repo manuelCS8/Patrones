@@ -113,14 +113,14 @@ class UsuarioDAO extends BaseDAO {
   }
 
   async update(id, updateData) {
+    const ALLOWED_COLUMNS = ['nombre', 'email', 'matricula', 'carrera'];
+
     try {
-      // Validar que el usuario existe
       const existingUser = await this.findById(id);
       if (!existingUser) {
         throw new Error('Usuario no encontrado');
       }
 
-      // Validar datos si se proporcionan
       if (updateData.nombre || updateData.email || updateData.matricula || updateData.carrera) {
         const userToValidate = { ...existingUser, ...updateData };
         const validation = this.validationService.validateUsuario(userToValidate);
@@ -129,12 +129,11 @@ class UsuarioDAO extends BaseDAO {
         }
       }
 
-      // Construir query dinámicamente
       const fields = [];
       const values = [];
       
       Object.keys(updateData).forEach(key => {
-        if (updateData[key] !== undefined) {
+        if (updateData[key] !== undefined && ALLOWED_COLUMNS.includes(key)) {
           fields.push(`${key} = ?`);
           values.push(updateData[key]);
         }
@@ -333,18 +332,19 @@ class PagoDAO extends BaseDAO {
   }
 
   async update(id, updateData) {
+    const ALLOWED_COLUMNS = ['concepto', 'monto', 'estado', 'referencia', 'metadata'];
+
     try {
       const existingPago = await this.findById(id);
       if (!existingPago) {
         throw new Error('Pago no encontrado');
       }
 
-      // Construir query dinámicamente
       const fields = [];
       const values = [];
       
       Object.keys(updateData).forEach(key => {
-        if (updateData[key] !== undefined) {
+        if (updateData[key] !== undefined && ALLOWED_COLUMNS.includes(key)) {
           fields.push(`${key} = ?`);
           values.push(updateData[key]);
         }
@@ -354,10 +354,7 @@ class PagoDAO extends BaseDAO {
         throw new Error('No hay datos para actualizar');
       }
 
-      // Agregar fecha de actualización
-      if (!fields.includes('fecha_actualizacion')) {
-        fields.push('fecha_actualizacion = CURRENT_TIMESTAMP');
-      }
+      fields.push('fecha_actualizacion = CURRENT_TIMESTAMP');
 
       values.push(id);
       const query = `UPDATE pagos SET ${fields.join(', ')} WHERE id = ?`;

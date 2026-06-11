@@ -11,7 +11,7 @@ router.get('/', async (req, res) => {
     console.error('Error obteniendo pagos:', error);
     res.status(500).json({ 
       error: 'Error interno del servidor',
-      detalles: error.message 
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined 
     });
   }
 });
@@ -44,7 +44,7 @@ router.post('/', async (req, res) => {
     }
     res.status(500).json({ 
       error: 'Error registrando pago',
-      detalles: error.message 
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined 
     });
   }
 });
@@ -60,7 +60,7 @@ router.get('/:id', async (req, res) => {
   } catch (error) {
     res.status(500).json({ 
       error: 'Error obteniendo pago',
-      detalles: error.message 
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined 
     });
   }
 });
@@ -73,7 +73,7 @@ router.get('/usuario/:usuario_id', async (req, res) => {
   } catch (error) {
     res.status(500).json({ 
       error: 'Error obteniendo pagos del usuario',
-      detalles: error.message 
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined 
     });
   }
 });
@@ -95,7 +95,7 @@ router.get('/estado/:estado', async (req, res) => {
   } catch (error) {
     res.status(500).json({ 
       error: 'Error obteniendo pagos por estado',
-      detalles: error.message 
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined 
     });
   }
 });
@@ -128,7 +128,7 @@ router.put('/:id/estado', async (req, res) => {
   } catch (error) {
     res.status(500).json({ 
       error: 'Error actualizando estado del pago',
-      detalles: error.message 
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined 
     });
   }
 });
@@ -141,7 +141,7 @@ router.get('/estadisticas/dashboard', async (req, res) => {
   } catch (error) {
     res.status(500).json({ 
       error: 'Error obteniendo estadísticas',
-      detalles: error.message 
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined 
     });
   }
 });
