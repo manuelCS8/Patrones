@@ -43,7 +43,7 @@ router.get('/', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
-      detalles: error.message
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 });
@@ -71,7 +71,7 @@ router.post('/', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
-      detalles: error.message
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 });
@@ -103,7 +103,7 @@ router.post('/inscripcion', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
-      detalles: error.message
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 });
@@ -135,7 +135,7 @@ router.post('/colegiatura', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
-      detalles: error.message
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 });
@@ -166,7 +166,7 @@ router.post('/:id/procesar', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
-      detalles: error.message
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 });
@@ -192,7 +192,7 @@ router.get('/:id', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
-      detalles: error.message
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 });
@@ -221,7 +221,7 @@ router.put('/:id/estado', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
-      detalles: error.message
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 });
@@ -250,7 +250,7 @@ router.delete('/:id/cancelar', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
-      detalles: error.message
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 });
@@ -281,7 +281,7 @@ router.get('/usuario/:usuarioId', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
-      detalles: error.message
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 });
@@ -306,7 +306,7 @@ router.get('/estadisticas', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
-      detalles: error.message
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 });
@@ -327,7 +327,7 @@ router.get('/proveedores', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
-      detalles: error.message
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
 });

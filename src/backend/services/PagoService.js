@@ -24,22 +24,30 @@ class PagoService {
   }
 
   setupPaymentProviders() {
-    // Configurar proveedores de pago (en un entorno real, estos vendrían de variables de entorno)
     try {
       const { PaymentAdapterFactory } = require('../patterns/PaymentAdapter');
       
-      // PayPal
-      const paypalAdapter = PaymentAdapterFactory.createAdapter('paypal', {
-        apiKey: 'demo_paypal_key',
-        secret: 'demo_paypal_secret'
-      });
-      this.paymentService.registerAdapter('paypal', paypalAdapter);
+      const paypalKey = process.env.PAYPAL_API_KEY;
+      const paypalSecret = process.env.PAYPAL_SECRET;
+      if (paypalKey && paypalSecret) {
+        const paypalAdapter = PaymentAdapterFactory.createAdapter('paypal', {
+          apiKey: paypalKey,
+          secret: paypalSecret
+        });
+        this.paymentService.registerAdapter('paypal', paypalAdapter);
+      } else {
+        console.warn('PayPal credentials not configured. Set PAYPAL_API_KEY and PAYPAL_SECRET.');
+      }
       
-      // Stripe
-      const stripeAdapter = PaymentAdapterFactory.createAdapter('stripe', {
-        apiKey: 'demo_stripe_key'
-      });
-      this.paymentService.registerAdapter('stripe', stripeAdapter);
+      const stripeKey = process.env.STRIPE_API_KEY;
+      if (stripeKey) {
+        const stripeAdapter = PaymentAdapterFactory.createAdapter('stripe', {
+          apiKey: stripeKey
+        });
+        this.paymentService.registerAdapter('stripe', stripeAdapter);
+      } else {
+        console.warn('Stripe credentials not configured. Set STRIPE_API_KEY.');
+      }
       
     } catch (error) {
       console.warn('No se pudieron configurar los proveedores de pago:', error.message);

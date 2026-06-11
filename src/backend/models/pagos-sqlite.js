@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const { query } = require('../config/database-sqlite');
 
 class Pago {
@@ -25,7 +26,7 @@ class Pago {
   static async crear(usuario_id, concepto, monto) {
     try {
       // Generar referencia única
-      const referencia = `PAY-${Date.now()}-${Math.random().toString(36).substr(2, 5).toUpperCase()}`;
+      const referencia = `PAY-${Date.now()}-${crypto.randomBytes(4).toString('hex').toUpperCase().slice(0, 5)}`;
       
       const result = await query(
         'INSERT INTO pagos (usuario_id, concepto, monto, referencia) VALUES (?, ?, ?, ?)',

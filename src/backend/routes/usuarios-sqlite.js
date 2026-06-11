@@ -11,7 +11,7 @@ router.get('/', async (req, res) => {
     console.error('Error obteniendo usuarios:', error);
     res.status(500).json({ 
       error: 'Error interno del servidor',
-      detalles: error.message 
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined 
     });
   }
 });
@@ -40,7 +40,7 @@ router.post('/', async (req, res) => {
     }
     res.status(500).json({ 
       error: 'Error creando usuario',
-      detalles: error.message 
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined 
     });
   }
 });
@@ -56,7 +56,7 @@ router.get('/:id', async (req, res) => {
   } catch (error) {
     res.status(500).json({ 
       error: 'Error obteniendo usuario',
-      detalles: error.message 
+      detalles: process.env.NODE_ENV === 'development' ? error.message : undefined 
     });
   }
 });

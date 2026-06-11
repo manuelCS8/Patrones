@@ -4,6 +4,8 @@
  * Útil para diferentes tipos de validación
  */
 
+const crypto = require('crypto');
+
 // Interfaz Strategy
 class ValidationStrategy {
   validate(data) {
@@ -167,7 +169,7 @@ class ReferenciaValidationStrategy extends ValidationStrategy {
 
   generateReferencia() {
     const timestamp = Date.now();
-    const random = Math.random().toString(36).substr(2, 5).toUpperCase();
+    const random = crypto.randomBytes(4).toString('hex').toUpperCase().slice(0, 5);
     return `PAY-${timestamp}-${random}`;
   }
 }

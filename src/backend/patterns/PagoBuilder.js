@@ -4,6 +4,8 @@
  * Útil para crear pagos con diferentes configuraciones
  */
 
+const crypto = require('crypto');
+
 class PagoBuilder {
   constructor() {
     this.reset();
@@ -57,7 +59,7 @@ class PagoBuilder {
 
   generarReferenciaAutomatica() {
     const timestamp = Date.now();
-    const random = Math.random().toString(36).substr(2, 5).toUpperCase();
+    const random = crypto.randomBytes(4).toString('hex').toUpperCase().slice(0, 5);
     this.pago.referencia = `PAY-${timestamp}-${random}`;
     return this;
   }
