@@ -122,38 +122,41 @@ app.get('/', (req, res) => {
 
 // Función para inicializar base de datos
 async function inicializarBaseDeDatos() {
-  try {
-    console.log('🔄 Inicializando base de datos SQLite...');
+  console.log('🔄 Inicializando base de datos SQLite...');
+  
+  // Crear tablas - errors propagate to prevent server from serving with missing tables
+  await Usuario.crearTabla();
+  await Pago.crearTabla();
+  
+  // Verificar si hay datos de prueba
+  const usuarios = await Usuario.obtenerTodos();
+  if (usuarios.length === 0) {
+    console.log('📝 Insertando datos de prueba...');
     
-    // Crear tablas
-    await Usuario.crearTabla();
-    await Pago.crearTabla();
+    await Usuario.crear('Ana García', 'ana@utt.edu.mx', '2024001', 'Ingeniería en Software');
+    await Usuario.crear('Carlos López', 'carlos@utt.edu.mx', '2024002', 'Administración');
+    await Usuario.crear('María Hernández', 'maria@utt.edu.mx', '2024003', 'Contaduría');
     
-    // Verificar si hay datos de prueba
-    const usuarios = await Usuario.obtenerTodos();
-    if (usuarios.length === 0) {
-      console.log('📝 Insertando datos de prueba...');
-      
-      await Usuario.crear('Ana García', 'ana@utt.edu.mx', '2024001', 'Ingeniería en Software');
-      await Usuario.crear('Carlos López', 'carlos@utt.edu.mx', '2024002', 'Administración');
-      await Usuario.crear('María Hernández', 'maria@utt.edu.mx', '2024003', 'Contaduría');
-      
-      console.log('✅ Datos de prueba insertados');
-    } else {
-      console.log(`📊 Ya existen ${usuarios.length} usuarios en la base de datos`);
-    }
-    
-  } catch (error) {
-    console.error('❌ Error inicializando base de datos:', error);
+    console.log('✅ Datos de prueba insertados');
+  } else {
+    console.log(`📊 Ya existen ${usuarios.length} usuarios en la base de datos`);
   }
 }
 
-// Manejo de errores
-app.use((error, req, res, next) => {
-  console.error('Error del servidor:', error);
-  res.status(500).json({ 
-    error: 'Error interno del servidor',
-    detalles: error.message 
+// Manejo de errores global
+app.use((error, req, res, _next) => {
+  const { AppError } = require('./errors/AppError');
+  const statusCode = error instanceof AppError ? error.statusCode : 500;
+  const isServerError = statusCode >= 500;
+
+  if (isServerError) {
+    console.error('Error del servidor:', error);
+  }
+
+  res.status(statusCode).json({
+    success: false,
+    error: isServerError ? 'Error interno del servidor' : error.message,
+    ...(isServerError && { detalles: error.message })
   });
 });
 
@@ -184,7 +187,12 @@ app.listen(PORT, async () => {
   console.log('   🗄️  DAO Pattern - UsuarioDAO.js');
   console.log('='.repeat(70));
   
-  await inicializarBaseDeDatos();
+  try {
+    await inicializarBaseDeDatos();
+  } catch (error) {
+    console.error('❌ Error fatal inicializando base de datos:', error.message);
+    process.exit(1);
+  }
   
   console.log(`✅ Servidor ejecutándose en: http://localhost:${PORT}`);
   console.log('🗃️  Base de datos: SQLite');

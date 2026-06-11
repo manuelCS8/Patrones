@@ -26,6 +26,7 @@ class PaymentProcessor {
 }
 
 // Sistema de pago externo 1: PayPal (simulado)
+/* eslint-disable no-console */
 class PayPalPaymentSystem {
   constructor(apiKey, secret) {
     this.apiKey = apiKey;
@@ -110,6 +111,8 @@ class StripePaymentSystem {
     };
   }
 }
+
+/* eslint-enable no-console */
 
 // Adaptador para PayPal
 class PayPalAdapter extends PaymentProcessor {

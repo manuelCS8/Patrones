@@ -28,8 +28,10 @@ const query = (sql, params = []) => {
           reject(err);
         } else {
           resolve({ 
-            rows: [{ id: this.lastID, ...params }],
-            rowCount: this.changes 
+            lastID: this.lastID,
+            rows: [{ id: this.lastID }],
+            rowCount: this.changes,
+            changes: this.changes
           });
         }
       });
@@ -39,14 +41,14 @@ const query = (sql, params = []) => {
 
 // Cerrar conexión
 const close = () => {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     db.close((err) => {
       if (err) {
-        console.error('Error cerrando SQLite:', err.message);
+        reject(new Error(`Error cerrando SQLite: ${err.message}`));
       } else {
         console.log('✅ Conexión SQLite cerrada');
+        resolve();
       }
-      resolve();
     });
   });
 };
