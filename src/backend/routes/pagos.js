@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const Pago = require('../models/pagos');
+const { sendError, sendSuccess } = require('../utils/responseHelpers');
+const { ESTADOS_VALIDOS } = require('../utils/constants');
 
 // GET /api/pagos - Obtener todos los pagos
 router.get('/', async (req, res) => {
@@ -9,10 +11,7 @@ router.get('/', async (req, res) => {
     res.json(pagos);
   } catch (error) {
     console.error('Error obteniendo pagos:', error);
-    res.status(500).json({ 
-      error: 'Error interno del servidor',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error interno del servidor', error.message);
   }
 });
 
@@ -21,31 +20,22 @@ router.post('/', async (req, res) => {
   try {
     const { usuario_id, concepto, monto } = req.body;
     
-    // Validaciones básicas
     if (!usuario_id || !concepto || !monto) {
-      return res.status(400).json({ error: 'Todos los campos son obligatorios' });
+      return sendError(res, 400, 'Todos los campos son obligatorios');
     }
 
     if (isNaN(monto) || parseFloat(monto) <= 0) {
-      return res.status(400).json({ error: 'El monto debe ser un número positivo' });
+      return sendError(res, 400, 'El monto debe ser un número positivo');
     }
 
     const UserFactory = require('../models/UserFactory');
     const nuevoPago = await UserFactory.create('pago', { usuario_id, concepto, monto: parseFloat(monto) });
-    res.status(201).json({
-      mensaje: 'Pago registrado exitosamente',
-      pago: nuevoPago
-    });
+    sendSuccess(res, { mensaje: 'Pago registrado exitosamente', pago: nuevoPago }, 201);
   } catch (error) {
     if (error.message === 'El usuario especificado no existe') {
-      return res.status(400).json({ 
-        error: 'El usuario especificado no existe' 
-      });
+      return sendError(res, 400, 'El usuario especificado no existe');
     }
-    res.status(500).json({ 
-      error: 'Error registrando pago',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error registrando pago', error.message);
   }
 });
 
@@ -54,14 +44,11 @@ router.get('/:id', async (req, res) => {
   try {
     const pago = await Pago.obtenerPorId(req.params.id);
     if (!pago) {
-      return res.status(404).json({ error: 'Pago no encontrado' });
+      return sendError(res, 404, 'Pago no encontrado');
     }
     res.json(pago);
   } catch (error) {
-    res.status(500).json({ 
-      error: 'Error obteniendo pago',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error obteniendo pago', error.message);
   }
 });
 
@@ -71,10 +58,7 @@ router.get('/usuario/:usuario_id', async (req, res) => {
     const pagos = await Pago.obtenerPorUsuario(req.params.usuario_id);
     res.json(pagos);
   } catch (error) {
-    res.status(500).json({ 
-      error: 'Error obteniendo pagos del usuario',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error obteniendo pagos del usuario', error.message);
   }
 });
 
@@ -82,21 +66,15 @@ router.get('/usuario/:usuario_id', async (req, res) => {
 router.get('/estado/:estado', async (req, res) => {
   try {
     const { estado } = req.params;
-    const estadosValidos = ['pendiente', 'completado', 'cancelado'];
     
-    if (!estadosValidos.includes(estado)) {
-      return res.status(400).json({ 
-        error: 'Estado inválido. Estados válidos: pendiente, completado, cancelado' 
-      });
+    if (!ESTADOS_VALIDOS.includes(estado)) {
+      return sendError(res, 400, `Estado inválido. Estados válidos: ${ESTADOS_VALIDOS.join(', ')}`);
     }
 
     const pagos = await Pago.obtenerPorEstado(estado);
     res.json(pagos);
   } catch (error) {
-    res.status(500).json({ 
-      error: 'Error obteniendo pagos por estado',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error obteniendo pagos por estado', error.message);
   }
 });
 
@@ -104,32 +82,23 @@ router.get('/estado/:estado', async (req, res) => {
 router.put('/:id/estado', async (req, res) => {
   try {
     const { estado } = req.body;
-    const estadosValidos = ['pendiente', 'completado', 'cancelado'];
     
     if (!estado) {
-      return res.status(400).json({ error: 'El estado es obligatorio' });
+      return sendError(res, 400, 'El estado es obligatorio');
     }
 
-    if (!estadosValidos.includes(estado)) {
-      return res.status(400).json({ 
-        error: 'Estado inválido. Estados válidos: pendiente, completado, cancelado' 
-      });
+    if (!ESTADOS_VALIDOS.includes(estado)) {
+      return sendError(res, 400, `Estado inválido. Estados válidos: ${ESTADOS_VALIDOS.join(', ')}`);
     }
 
     const pagoActualizado = await Pago.actualizarEstado(req.params.id, estado);
     if (!pagoActualizado) {
-      return res.status(404).json({ error: 'Pago no encontrado' });
+      return sendError(res, 404, 'Pago no encontrado');
     }
 
-    res.json({
-      mensaje: 'Estado de pago actualizado exitosamente',
-      pago: pagoActualizado
-    });
+    sendSuccess(res, { mensaje: 'Estado de pago actualizado exitosamente', pago: pagoActualizado });
   } catch (error) {
-    res.status(500).json({ 
-      error: 'Error actualizando estado del pago',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error actualizando estado del pago', error.message);
   }
 });
 
@@ -139,10 +108,7 @@ router.get('/estadisticas/dashboard', async (req, res) => {
     const estadisticas = await Pago.obtenerEstadisticas();
     res.json(estadisticas);
   } catch (error) {
-    res.status(500).json({ 
-      error: 'Error obteniendo estadísticas',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error obteniendo estadísticas', error.message);
   }
 });
 

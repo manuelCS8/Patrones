@@ -5,6 +5,8 @@
  */
 
 const { ValidationService } = require('./ValidationStrategy');
+const { buildDynamicUpdate } = require('../utils/queryBuilder');
+const { ESTADOS_VALIDOS } = require('../utils/constants');
 
 // Interfaz DAO base
 class BaseDAO {
@@ -114,13 +116,11 @@ class UsuarioDAO extends BaseDAO {
 
   async update(id, updateData) {
     try {
-      // Validar que el usuario existe
       const existingUser = await this.findById(id);
       if (!existingUser) {
         throw new Error('Usuario no encontrado');
       }
 
-      // Validar datos si se proporcionan
       if (updateData.nombre || updateData.email || updateData.matricula || updateData.carrera) {
         const userToValidate = { ...existingUser, ...updateData };
         const validation = this.validationService.validateUsuario(userToValidate);
@@ -129,25 +129,8 @@ class UsuarioDAO extends BaseDAO {
         }
       }
 
-      // Construir query dinámicamente
-      const fields = [];
-      const values = [];
-      
-      Object.keys(updateData).forEach(key => {
-        if (updateData[key] !== undefined) {
-          fields.push(`${key} = ?`);
-          values.push(updateData[key]);
-        }
-      });
-
-      if (fields.length === 0) {
-        throw new Error('No hay datos para actualizar');
-      }
-
-      values.push(id);
-      const query = `UPDATE usuarios SET ${fields.join(', ')} WHERE id = ?`;
-      
-      await this.db.query(query, values);
+      const { sql, params } = buildDynamicUpdate('usuarios', id, updateData);
+      await this.db.query(sql, params);
       return await this.findById(id);
     } catch (error) {
       if (error.message.includes('UNIQUE constraint failed')) {
@@ -339,30 +322,8 @@ class PagoDAO extends BaseDAO {
         throw new Error('Pago no encontrado');
       }
 
-      // Construir query dinámicamente
-      const fields = [];
-      const values = [];
-      
-      Object.keys(updateData).forEach(key => {
-        if (updateData[key] !== undefined) {
-          fields.push(`${key} = ?`);
-          values.push(updateData[key]);
-        }
-      });
-
-      if (fields.length === 0) {
-        throw new Error('No hay datos para actualizar');
-      }
-
-      // Agregar fecha de actualización
-      if (!fields.includes('fecha_actualizacion')) {
-        fields.push('fecha_actualizacion = CURRENT_TIMESTAMP');
-      }
-
-      values.push(id);
-      const query = `UPDATE pagos SET ${fields.join(', ')} WHERE id = ?`;
-      
-      await this.db.query(query, values);
+      const { sql, params } = buildDynamicUpdate('pagos', id, updateData, { autoTimestamp: true });
+      await this.db.query(sql, params);
       return await this.findById(id);
     } catch (error) {
       throw error;
@@ -386,9 +347,8 @@ class PagoDAO extends BaseDAO {
   // Métodos específicos del dominio de negocio
   async updateEstado(id, nuevoEstado) {
     try {
-      const estadosValidos = ['pendiente', 'completado', 'cancelado'];
-      if (!estadosValidos.includes(nuevoEstado)) {
-        throw new Error(`Estado inválido. Debe ser uno de: ${estadosValidos.join(', ')}`);
+      if (!ESTADOS_VALIDOS.includes(nuevoEstado)) {
+        throw new Error(`Estado inválido. Debe ser uno de: ${ESTADOS_VALIDOS.join(', ')}`);
       }
 
       return await this.update(id, { estado: nuevoEstado });

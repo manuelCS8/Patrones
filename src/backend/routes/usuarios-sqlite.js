@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Usuario = require('../models/usuarios-sqlite');
+const { sendError, sendSuccess } = require('../utils/responseHelpers');
 
 // GET /api/usuarios - Obtener todos los usuarios
 router.get('/', async (req, res) => {
@@ -9,10 +10,7 @@ router.get('/', async (req, res) => {
     res.json(usuarios);
   } catch (error) {
     console.error('Error obteniendo usuarios:', error);
-    res.status(500).json({ 
-      error: 'Error interno del servidor',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error interno del servidor', error.message);
   }
 });
 
@@ -21,27 +19,18 @@ router.post('/', async (req, res) => {
   try {
     const { nombre, email, matricula, carrera } = req.body;
     
-    // Validaciones básicas
     if (!nombre || !email || !matricula || !carrera) {
-      return res.status(400).json({ error: 'Todos los campos son obligatorios' });
+      return sendError(res, 400, 'Todos los campos son obligatorios');
     }
 
     const nuevoUsuario = await Usuario.crear(nombre, email, matricula, carrera);
 
-    res.status(201).json({
-      mensaje: 'Usuario creado exitosamente',
-      usuario: nuevoUsuario
-    });
+    sendSuccess(res, { mensaje: 'Usuario creado exitosamente', usuario: nuevoUsuario }, 201);
   } catch (error) {
     if (error.message.includes('ya existen')) {
-      return res.status(400).json({ 
-        error: 'El email o matrícula ya están registrados' 
-      });
+      return sendError(res, 400, 'El email o matrícula ya están registrados');
     }
-    res.status(500).json({ 
-      error: 'Error creando usuario',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error creando usuario', error.message);
   }
 });
 
@@ -50,14 +39,11 @@ router.get('/:id', async (req, res) => {
   try {
     const usuario = await Usuario.obtenerPorId(req.params.id);
     if (!usuario) {
-      return res.status(404).json({ error: 'Usuario no encontrado' });
+      return sendError(res, 404, 'Usuario no encontrado');
     }
     res.json(usuario);
   } catch (error) {
-    res.status(500).json({ 
-      error: 'Error obteniendo usuario',
-      detalles: error.message 
-    });
+    sendError(res, 500, 'Error obteniendo usuario', error.message);
   }
 });
 

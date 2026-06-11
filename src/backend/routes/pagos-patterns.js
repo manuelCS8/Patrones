@@ -7,9 +7,19 @@ const express = require('express');
 const router = express.Router();
 const { query } = require('../config/database-sqlite');
 const PagoService = require('../services/PagoService');
+const { handleServiceResult } = require('../utils/responseHelpers');
 
 // Inicializar servicio de pagos
 const pagoService = new PagoService({ query });
+
+// Shared catch handler for this file's envelope-style responses
+function sendInternalError(res, error) {
+  res.status(500).json({
+    success: false,
+    error: 'Error interno del servidor',
+    detalles: error.message,
+  });
+}
 
 // GET /api/pagos-patterns - Obtener todos los pagos usando DAO
 router.get('/', async (req, res) => {
@@ -34,17 +44,10 @@ router.get('/', async (req, res) => {
         filtros: filtros
       });
     } else {
-      res.status(400).json({
-        success: false,
-        error: resultado.error
-      });
+      res.status(400).json({ success: false, error: resultado.error });
     }
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor',
-      detalles: error.message
-    });
+    sendInternalError(res, error);
   }
 });
 
@@ -52,27 +55,10 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const { tipo = 'personalizado', ...data } = req.body;
-    
     const resultado = await pagoService.crearPago(data, tipo);
-    
-    if (resultado.success) {
-      res.status(201).json({
-        success: true,
-        message: resultado.message,
-        data: resultado.pago
-      });
-    } else {
-      res.status(400).json({
-        success: false,
-        error: resultado.error
-      });
-    }
+    handleServiceResult(res, resultado, 201);
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor',
-      detalles: error.message
-    });
+    sendInternalError(res, error);
   }
 });
 
@@ -80,31 +66,10 @@ router.post('/', async (req, res) => {
 router.post('/inscripcion', async (req, res) => {
   try {
     const { usuario_id, monto, semestre } = req.body;
-    
-    const resultado = await pagoService.crearPago({
-      usuario_id,
-      monto,
-      semestre
-    }, 'inscripcion');
-    
-    if (resultado.success) {
-      res.status(201).json({
-        success: true,
-        message: 'Pago de inscripción creado exitosamente',
-        data: resultado.pago
-      });
-    } else {
-      res.status(400).json({
-        success: false,
-        error: resultado.error
-      });
-    }
+    const resultado = await pagoService.crearPago({ usuario_id, monto, semestre }, 'inscripcion');
+    handleServiceResult(res, resultado, 201);
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor',
-      detalles: error.message
-    });
+    sendInternalError(res, error);
   }
 });
 
@@ -112,31 +77,10 @@ router.post('/inscripcion', async (req, res) => {
 router.post('/colegiatura', async (req, res) => {
   try {
     const { usuario_id, monto, mes } = req.body;
-    
-    const resultado = await pagoService.crearPago({
-      usuario_id,
-      monto,
-      mes
-    }, 'colegiatura');
-    
-    if (resultado.success) {
-      res.status(201).json({
-        success: true,
-        message: 'Pago de colegiatura creado exitosamente',
-        data: resultado.pago
-      });
-    } else {
-      res.status(400).json({
-        success: false,
-        error: resultado.error
-      });
-    }
+    const resultado = await pagoService.crearPago({ usuario_id, monto, mes }, 'colegiatura');
+    handleServiceResult(res, resultado, 201);
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor',
-      detalles: error.message
-    });
+    sendInternalError(res, error);
   }
 });
 
@@ -145,29 +89,10 @@ router.post('/:id/procesar', async (req, res) => {
   try {
     const { id } = req.params;
     const { proveedor = 'paypal' } = req.body;
-    
     const resultado = await pagoService.procesarPago(parseInt(id), proveedor);
-    
-    if (resultado.success) {
-      res.json({
-        success: true,
-        message: resultado.message,
-        data: resultado.pago,
-        transaccion: resultado.transaccion
-      });
-    } else {
-      res.status(400).json({
-        success: false,
-        error: resultado.error,
-        data: resultado.pago || null
-      });
-    }
+    handleServiceResult(res, resultado);
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor',
-      detalles: error.message
-    });
+    sendInternalError(res, error);
   }
 });
 
@@ -178,22 +103,12 @@ router.get('/:id', async (req, res) => {
     const pago = await pagoService.pagoDAO.findById(parseInt(id));
     
     if (pago) {
-      res.json({
-        success: true,
-        data: pago
-      });
+      res.json({ success: true, data: pago });
     } else {
-      res.status(404).json({
-        success: false,
-        error: 'Pago no encontrado'
-      });
+      res.status(404).json({ success: false, error: 'Pago no encontrado' });
     }
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor',
-      detalles: error.message
-    });
+    sendInternalError(res, error);
   }
 });
 
@@ -202,27 +117,10 @@ router.put('/:id/estado', async (req, res) => {
   try {
     const { id } = req.params;
     const { estado } = req.body;
-    
     const resultado = await pagoService.actualizarEstadoPago(parseInt(id), estado);
-    
-    if (resultado.success) {
-      res.json({
-        success: true,
-        message: resultado.message,
-        data: resultado.pago
-      });
-    } else {
-      res.status(400).json({
-        success: false,
-        error: resultado.error
-      });
-    }
+    handleServiceResult(res, resultado);
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor',
-      detalles: error.message
-    });
+    sendInternalError(res, error);
   }
 });
 
@@ -231,27 +129,10 @@ router.delete('/:id/cancelar', async (req, res) => {
   try {
     const { id } = req.params;
     const { proveedor = 'paypal' } = req.body;
-    
     const resultado = await pagoService.cancelarPago(parseInt(id), proveedor);
-    
-    if (resultado.success) {
-      res.json({
-        success: true,
-        message: resultado.message,
-        data: resultado.pago
-      });
-    } else {
-      res.status(400).json({
-        success: false,
-        error: resultado.error
-      });
-    }
+    handleServiceResult(res, resultado);
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor',
-      detalles: error.message
-    });
+    sendInternalError(res, error);
   }
 });
 
@@ -259,7 +140,6 @@ router.delete('/:id/cancelar', async (req, res) => {
 router.get('/usuario/:usuarioId', async (req, res) => {
   try {
     const { usuarioId } = req.params;
-    
     const resultado = await pagoService.obtenerPagosPorUsuario(parseInt(usuarioId));
     
     if (resultado.success) {
@@ -272,17 +152,10 @@ router.get('/usuario/:usuarioId', async (req, res) => {
         }
       });
     } else {
-      res.status(400).json({
-        success: false,
-        error: resultado.error
-      });
+      res.status(400).json({ success: false, error: resultado.error });
     }
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor',
-      detalles: error.message
-    });
+    sendInternalError(res, error);
   }
 });
 
@@ -292,22 +165,12 @@ router.get('/estadisticas', async (req, res) => {
     const resultado = await pagoService.obtenerEstadisticas();
     
     if (resultado.success) {
-      res.json({
-        success: true,
-        data: resultado.estadisticas
-      });
+      res.json({ success: true, data: resultado.estadisticas });
     } else {
-      res.status(500).json({
-        success: false,
-        error: resultado.error
-      });
+      res.status(500).json({ success: false, error: resultado.error });
     }
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor',
-      detalles: error.message
-    });
+    sendInternalError(res, error);
   }
 });
 
@@ -324,11 +187,7 @@ router.get('/proveedores', async (req, res) => {
       }
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor',
-      detalles: error.message
-    });
+    sendInternalError(res, error);
   }
 });
 

@@ -4,6 +4,9 @@
  * Útil para crear pagos con diferentes configuraciones
  */
 
+const { generatePaymentReference } = require('../utils/referenceGenerator');
+const { ESTADOS_VALIDOS } = require('../utils/constants');
+
 class PagoBuilder {
   constructor() {
     this.reset();
@@ -42,9 +45,8 @@ class PagoBuilder {
   }
 
   setEstado(estado) {
-    const estadosValidos = ['pendiente', 'completado', 'cancelado'];
-    if (!estadosValidos.includes(estado)) {
-      throw new Error(`Estado inválido. Debe ser uno de: ${estadosValidos.join(', ')}`);
+    if (!ESTADOS_VALIDOS.includes(estado)) {
+      throw new Error(`Estado inválido. Debe ser uno de: ${ESTADOS_VALIDOS.join(', ')}`);
     }
     this.pago.estado = estado;
     return this;
@@ -56,9 +58,7 @@ class PagoBuilder {
   }
 
   generarReferenciaAutomatica() {
-    const timestamp = Date.now();
-    const random = Math.random().toString(36).substr(2, 5).toUpperCase();
-    this.pago.referencia = `PAY-${timestamp}-${random}`;
+    this.pago.referencia = generatePaymentReference();
     return this;
   }
 

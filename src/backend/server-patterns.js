@@ -7,8 +7,10 @@
  */
 
 const express = require('express');
-const cors = require('cors');
 require('dotenv').config();
+
+const { setupMiddleware, errorHandler, notFoundHandler } = require('./middleware/common');
+const { inicializarBaseDeDatos } = require('./utils/seedDatabase');
 
 // Importar modelos SQLite
 const Usuario = require('./models/usuarios-sqlite');
@@ -23,14 +25,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware
-app.use(cors());
-app.use(express.json());
-
-// Logging middleware
-app.use((req, res, next) => {
-  console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
-  next();
-});
+setupMiddleware(app);
 
 // Rutas API tradicionales
 app.use('/api/usuarios', usuariosRoutes);
@@ -120,57 +115,11 @@ app.get('/', (req, res) => {
   });
 });
 
-// Función para inicializar base de datos
-async function inicializarBaseDeDatos() {
-  try {
-    console.log('🔄 Inicializando base de datos SQLite...');
-    
-    // Crear tablas
-    await Usuario.crearTabla();
-    await Pago.crearTabla();
-    
-    // Verificar si hay datos de prueba
-    const usuarios = await Usuario.obtenerTodos();
-    if (usuarios.length === 0) {
-      console.log('📝 Insertando datos de prueba...');
-      
-      await Usuario.crear('Ana García', 'ana@utt.edu.mx', '2024001', 'Ingeniería en Software');
-      await Usuario.crear('Carlos López', 'carlos@utt.edu.mx', '2024002', 'Administración');
-      await Usuario.crear('María Hernández', 'maria@utt.edu.mx', '2024003', 'Contaduría');
-      
-      console.log('✅ Datos de prueba insertados');
-    } else {
-      console.log(`📊 Ya existen ${usuarios.length} usuarios en la base de datos`);
-    }
-    
-  } catch (error) {
-    console.error('❌ Error inicializando base de datos:', error);
-  }
-}
-
 // Manejo de errores
-app.use((error, req, res, next) => {
-  console.error('Error del servidor:', error);
-  res.status(500).json({ 
-    error: 'Error interno del servidor',
-    detalles: error.message 
-  });
-});
+app.use(errorHandler);
 
 // Manejo de rutas no encontradas
-app.use((req, res) => {
-  res.status(404).json({
-    error: 'Ruta no encontrada',
-    path: req.originalUrl,
-    availableEndpoints: {
-      health: '/api/health',
-      patterns: '/api/patterns',
-      usuarios: '/api/usuarios',
-      pagos: '/api/pagos',
-      pagosPatterns: '/api/pagos-patterns'
-    }
-  });
-});
+app.use(notFoundHandler);
 
 // Iniciar servidor
 app.listen(PORT, async () => {
@@ -184,7 +133,7 @@ app.listen(PORT, async () => {
   console.log('   🗄️  DAO Pattern - UsuarioDAO.js');
   console.log('='.repeat(70));
   
-  await inicializarBaseDeDatos();
+  await inicializarBaseDeDatos(Usuario, Pago, 'SQLite');
   
   console.log(`✅ Servidor ejecutándose en: http://localhost:${PORT}`);
   console.log('🗃️  Base de datos: SQLite');
