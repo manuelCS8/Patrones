@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /**
  * Adapter Pattern - Patrón Estructural
  * Permite que interfaces incompatibles trabajen juntas
