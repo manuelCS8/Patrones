@@ -4,6 +4,11 @@
  */
 
 const PagoService = require('../../services/PagoService');
+const {
+  ValidationError,
+  NotFoundError,
+  PaymentProviderError
+} = require('../../errors/AppError');
 
 // Mock de las dependencias
 jest.mock('../../patterns/PagoBuilder');
@@ -152,24 +157,16 @@ describe('PagoService', () => {
         errors: ['Monto inválido']
       });
 
-      const result = await pagoService.crearPago(pagoData);
-
-      expect(result).toEqual({
-        success: false,
-        error: 'Datos inválidos: Monto inválido'
-      });
+      await expect(pagoService.crearPago(pagoData)).rejects.toThrow(ValidationError);
+      await expect(pagoService.crearPago(pagoData)).rejects.toThrow('Datos inválidos: Monto inválido');
     });
 
     it('debería fallar si usuario no existe', async () => {
       mockValidationService.validatePago.mockReturnValue({ isValid: true, errors: [] });
       mockUsuarioDAO.findById.mockResolvedValue(null);
 
-      const result = await pagoService.crearPago(pagoData);
-
-      expect(result).toEqual({
-        success: false,
-        error: 'Usuario no encontrado'
-      });
+      await expect(pagoService.crearPago(pagoData)).rejects.toThrow(NotFoundError);
+      await expect(pagoService.crearPago(pagoData)).rejects.toThrow('Usuario no encontrado');
     });
   });
 
@@ -213,24 +210,16 @@ describe('PagoService', () => {
     it('debería fallar si pago no existe', async () => {
       mockPagoDAO.findById.mockResolvedValue(null);
 
-      const result = await pagoService.procesarPago(999, 'paypal');
-
-      expect(result).toEqual({
-        success: false,
-        error: 'Pago no encontrado'
-      });
+      await expect(pagoService.procesarPago(999, 'paypal')).rejects.toThrow(NotFoundError);
+      await expect(pagoService.procesarPago(999, 'paypal')).rejects.toThrow('Pago no encontrado');
     });
 
     it('debería fallar si pago ya fue procesado', async () => {
       const pagoProcesado = { ...mockPago, estado: 'completado' };
       mockPagoDAO.findById.mockResolvedValue(pagoProcesado);
 
-      const result = await pagoService.procesarPago(1, 'paypal');
-
-      expect(result).toEqual({
-        success: false,
-        error: 'El pago ya ha sido procesado'
-      });
+      await expect(pagoService.procesarPago(1, 'paypal')).rejects.toThrow(ValidationError);
+      await expect(pagoService.procesarPago(1, 'paypal')).rejects.toThrow('El pago ya ha sido procesado');
     });
 
     it('debería marcar como cancelado si falla el procesamiento', async () => {
@@ -245,14 +234,8 @@ describe('PagoService', () => {
       mockPagoDAO.updateEstado.mockResolvedValue(mockPagoCancelado);
       mockPagoDAO.findById.mockResolvedValueOnce(mockPago).mockResolvedValueOnce(mockPagoCancelado);
 
-      const result = await pagoService.procesarPago(1, 'paypal');
-
+      await expect(pagoService.procesarPago(1, 'paypal')).rejects.toThrow(PaymentProviderError);
       expect(mockPagoDAO.updateEstado).toHaveBeenCalledWith(1, 'cancelado');
-      expect(result).toEqual({
-        success: false,
-        error: 'Payment failed',
-        pago: mockPagoCancelado
-      });
     });
   });
 
@@ -276,15 +259,10 @@ describe('PagoService', () => {
       });
     });
 
-    it('debería manejar errores', async () => {
+    it('debería propagar errores de base de datos', async () => {
       mockPagoDAO.findAll.mockRejectedValue(new Error('Database error'));
 
-      const result = await pagoService.obtenerPagos();
-
-      expect(result).toEqual({
-        success: false,
-        error: 'Database error'
-      });
+      await expect(pagoService.obtenerPagos()).rejects.toThrow('Database error');
     });
   });
 
@@ -311,12 +289,8 @@ describe('PagoService', () => {
     it('debería fallar si usuario no existe', async () => {
       mockUsuarioDAO.findById.mockResolvedValue(null);
 
-      const result = await pagoService.obtenerPagosPorUsuario(999);
-
-      expect(result).toEqual({
-        success: false,
-        error: 'Usuario no encontrado'
-      });
+      await expect(pagoService.obtenerPagosPorUsuario(999)).rejects.toThrow(NotFoundError);
+      await expect(pagoService.obtenerPagosPorUsuario(999)).rejects.toThrow('Usuario no encontrado');
     });
   });
 
@@ -342,12 +316,8 @@ describe('PagoService', () => {
     it('debería fallar si pago no existe', async () => {
       mockPagoDAO.findById.mockResolvedValue(null);
 
-      const result = await pagoService.actualizarEstadoPago(999, 'completado');
-
-      expect(result).toEqual({
-        success: false,
-        error: 'Pago no encontrado'
-      });
+      await expect(pagoService.actualizarEstadoPago(999, 'completado')).rejects.toThrow(NotFoundError);
+      await expect(pagoService.actualizarEstadoPago(999, 'completado')).rejects.toThrow('Pago no encontrado');
     });
   });
 
@@ -412,24 +382,16 @@ describe('PagoService', () => {
     it('debería fallar si pago no existe', async () => {
       mockPagoDAO.findById.mockResolvedValue(null);
 
-      const result = await pagoService.cancelarPago(999, 'paypal');
-
-      expect(result).toEqual({
-        success: false,
-        error: 'Pago no encontrado'
-      });
+      await expect(pagoService.cancelarPago(999, 'paypal')).rejects.toThrow(NotFoundError);
+      await expect(pagoService.cancelarPago(999, 'paypal')).rejects.toThrow('Pago no encontrado');
     });
 
     it('debería fallar si pago ya está cancelado', async () => {
       const pagoCancelado = { ...mockPago, estado: 'cancelado' };
       mockPagoDAO.findById.mockResolvedValue(pagoCancelado);
 
-      const result = await pagoService.cancelarPago(1, 'paypal');
-
-      expect(result).toEqual({
-        success: false,
-        error: 'El pago ya está cancelado'
-      });
+      await expect(pagoService.cancelarPago(1, 'paypal')).rejects.toThrow(ValidationError);
+      await expect(pagoService.cancelarPago(1, 'paypal')).rejects.toThrow('El pago ya está cancelado');
     });
 
     it('debería continuar con cancelación local aunque falle en proveedor', async () => {
@@ -444,6 +406,7 @@ describe('PagoService', () => {
 
       expect(mockPagoDAO.updateEstado).toHaveBeenCalledWith(1, 'cancelado');
       expect(result.success).toBe(true);
+      expect(result.warning).toBe('Cancelación en proveedor falló: Provider error');
     });
   });
 });

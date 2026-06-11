@@ -18,7 +18,9 @@ class Pago {
       `);
       console.log('✅ Tabla de pagos lista en SQLite');
     } catch (error) {
-      console.error('❌ Error creando tabla pagos:', error);
+      const msg = `Error creando tabla pagos: ${error.message}`;
+      console.error('❌', msg);
+      throw new Error(msg);
     }
   }
 

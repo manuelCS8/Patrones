@@ -15,7 +15,9 @@ class Usuario {
       `);
       console.log('✅ Tabla de usuarios lista en SQLite');
     } catch (error) {
-      console.error('❌ Error creando tabla usuarios:', error);
+      const msg = `Error creando tabla usuarios: ${error.message}`;
+      console.error('❌', msg);
+      throw new Error(msg);
     }
   }
 
